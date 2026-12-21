@@ -10,6 +10,8 @@ committed: the commit log already holds that.
 
 ## Unreleased
 
+## v0.3.2 - 2026-12-21
+
 ### Changed
 
 - Built with Go 1.27.5, which fixes GO-2026-7037, GO-2026-7038, GO-2026-7039,
