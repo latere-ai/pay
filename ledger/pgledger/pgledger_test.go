@@ -6,12 +6,14 @@ package pgledger_test
 import (
 	"context"
 	"fmt"
+	"maps"
 	"os"
 	"strconv"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"latere.ai/x/pay/ledger"
@@ -27,12 +29,24 @@ import (
 // less proven, than it is. CI always sets it.
 func openTest(t *testing.T) *pgxpool.Pool {
 	t.Helper()
+	return openTestMode(t, pgx.QueryExecModeCacheStatement)
+}
+
+// openTestMode is openTest with the pool in the given query mode. A consumer
+// behind a transaction pooler may run any of them.
+func openTestMode(t *testing.T, mode pgx.QueryExecMode) *pgxpool.Pool {
+	t.Helper()
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("set TEST_DATABASE_URL to run the Postgres ledger tests")
 	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
+	cfg, err := pgxpool.ParseConfig(dsn)
+	if err != nil {
+		t.Fatalf("parse config: %v", err)
+	}
+	cfg.ConnConfig.DefaultQueryExecMode = mode
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		t.Fatalf("connect: %v", err)
 	}
@@ -52,6 +66,47 @@ func TestPGStoreSatisfiesTheContract(t *testing.T) {
 	ledgertest.RunStoreContract(t, func(t *testing.T) ledger.Store {
 		return pgledger.New(openTest(t))
 	})
+}
+
+// The exec and simple protocol modes send a statement without asking the
+// server to describe its parameters, so the ledger's own types have to be the
+// ones Postgres reads. Every entry point answers as it does when described.
+func TestPGStoreWithoutDescribedParameters(t *testing.T) {
+	for _, mode := range []pgx.QueryExecMode{pgx.QueryExecModeExec, pgx.QueryExecModeSimpleProtocol} {
+		t.Run(mode.String(), func(t *testing.T) {
+			ledgertest.RunStoreContract(t, func(t *testing.T) ledger.Store {
+				return pgledger.New(openTestMode(t, mode))
+			})
+			t.Run("labels", func(t *testing.T) {
+				s := pgledger.New(openTestMode(t, mode))
+				ctx := context.Background()
+				h := ledger.Holder("user:alice")
+				labels := map[string]string{"model": "m-1", "day": "2026-11-01"}
+				if err := s.Credit(ctx, ledger.Posting{Holder: h, Amount: money.Micro(1_000_000), Reason: "topup", Ref: "cs_1", Labels: labels}); err != nil {
+					t.Fatalf("credit with labels: %v", err)
+				}
+				if err := s.Hold(ctx, ledger.Posting{Holder: h, Amount: money.Micro(1_000_000), Reason: "usage", Group: "g-1"}); err != nil {
+					t.Fatalf("hold: %v", err)
+				}
+				if _, err := s.Settle(ctx, ledger.Settlement{Holder: h, Group: "g-1", Cost: money.Micro(500_000), Reason: "usage", Labels: labels}); err != nil {
+					t.Fatalf("settle with labels: %v", err)
+				}
+				entries, err := s.Entries(ctx, h, ledger.Page{})
+				if err != nil {
+					t.Fatalf("entries: %v", err)
+				}
+				labeled := 0
+				for _, e := range entries {
+					if maps.Equal(e.Labels, labels) {
+						labeled++
+					}
+				}
+				if labeled != 3 {
+					t.Errorf("%d entries carry the labels, want the credit, the debit and the release: %+v", labeled, entries)
+				}
+			})
+		})
+	}
 }
 
 // Migrate is idempotent: a rolling deploy runs it from several pods at once,

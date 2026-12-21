@@ -30,7 +30,7 @@ func BenchmarkJSONLabelsMarshal(b *testing.B) {
 		b.Fatal(err)
 	}
 	b.ReportAllocs()
-	b.SetBytes(int64(len(enc)))
+	b.SetBytes(int64(len(*enc)))
 	for b.Loop() {
 		if _, err := marshalLabels(labels); err != nil {
 			b.Fatal(err)
@@ -46,10 +46,10 @@ func BenchmarkJSONLabelsUnmarshal(b *testing.B) {
 		b.Fatal(err)
 	}
 	b.ReportAllocs()
-	b.SetBytes(int64(len(enc)))
+	b.SetBytes(int64(len(*enc)))
 	for b.Loop() {
 		var e ledger.Entry
-		if err := json.Unmarshal(enc, &e.Labels); err != nil {
+		if err := json.Unmarshal([]byte(*enc), &e.Labels); err != nil {
 			b.Fatal(err)
 		}
 	}

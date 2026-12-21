@@ -11,8 +11,8 @@ func TestMarshalLabelsBytes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := `{"a":"2","m":"3","z":"1"}`; string(b) != want {
-		t.Fatalf("labels = %s, want %s", b, want)
+	if want := `{"a":"2","m":"3","z":"1"}`; *b != want {
+		t.Fatalf("labels = %s, want %s", *b, want)
 	}
 }
 
@@ -22,7 +22,7 @@ func TestMarshalLabelsInvalidUTF8(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := "{\"k\":\"a�\"}"; string(b) != want {
-		t.Fatalf("labels = %q, want %q", b, want)
+	if want := "{\"k\":\"a�\"}"; *b != want {
+		t.Fatalf("labels = %q, want %q", *b, want)
 	}
 }

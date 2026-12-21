@@ -584,7 +584,11 @@ func microOf(n pgtype.Numeric) (money.Micro, error) {
 	return money.Micro(v.Int64), nil
 }
 
-func marshalLabels(m map[string]string) ([]byte, error) {
+// marshalLabels encodes labels for the jsonb column, nil when there are none.
+// The answer is a string because pgx sends a []byte as bytea when the server
+// does not describe the parameter, in the exec and simple protocol modes, and
+// jsonb refuses bytea.
+func marshalLabels(m map[string]string) (*string, error) {
 	if len(m) == 0 {
 		return nil, nil
 	}
@@ -592,5 +596,6 @@ func marshalLabels(m map[string]string) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("pgledger: marshal labels: %w", err)
 	}
-	return b, nil
+	s := string(b)
+	return &s, nil
 }

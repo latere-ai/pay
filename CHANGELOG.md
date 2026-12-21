@@ -15,6 +15,13 @@ committed: the commit log already holds that.
 - Built with Go 1.27.5, which fixes GO-2026-7037, GO-2026-7038, GO-2026-7039,
   GO-2026-7049, GO-2026-7051, and GO-2026-7052.
 
+### Fixed
+
+- **`pgledger` writes labels in every pgx query mode.** On a pool in the
+  `exec` or `simple_protocol` mode, an entry with labels was refused with
+  SQLSTATE 22P02. The modes that describe a statement first were not affected,
+  and stored entries do not change.
+
 ## v0.3.1 - 2026-11-16
 
 ### Changed
