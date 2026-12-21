@@ -26,7 +26,7 @@ what it protects, and the test that checks each property.
 |---|---|
 | `money`: integer amounts in micro-USD, USD and EUR, rounding, the spread a seller keeps | Works |
 | `pay`: the processor port, `WebhookHandler`, and `MemProvider`, a processor fake for tests | Works |
-| `stripe`: hosted Checkout, saved customers, off-session charges with 3-D Secure, and eight webhook events | Works, in USD only. Tested against a stub of the Stripe API; no test calls Stripe |
+| `stripe`: hosted Checkout, saved customers, off-session charges with 3-D Secure, and nine webhook events | Works, in USD only. Tested against a stub of the Stripe API; no test calls Stripe |
 | `ledger`: credits, debits, holds, transfers, settlement, reversals, and an in-memory store | Works |
 | `pgledger`: the Postgres store, and holds that commit in your own transaction | Works. Tested against Postgres 17 |
 | `paytest` and `ledgertest`: conformance suites for your own adapter or store | Works |

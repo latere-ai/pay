@@ -50,7 +50,7 @@ Anything you do not declare must return `pay.ErrUnsupported`. Consumers ask
 `Has` before offering a feature, so a false claim surfaces at a customer rather
 than at compile time. The conformance suite checks both directions.
 
-## Five rules that are not obvious
+## Six rules that are not obvious
 
 **1. An unconfigured adapter refuses; it is never nil.** With no keys, return a
 refusing adapter whose every method gives `pay.ErrUnconfigured`. A deployment
