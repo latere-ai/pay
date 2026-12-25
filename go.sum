@@ -36,5 +36,5 @@ gopkg.in/check.v1 v0.0.0-20161208181325-20d25e280405/go.mod h1:Co6ibVJAznAaIkqp8
 gopkg.in/yaml.v3 v3.0.0-20200313102051-9f266ea9e77c/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
 gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
 gopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
-latere.ai/x/ci-gate v0.72.1 h1:g8YqcJwcIbd42kg87SpHjwz7UHhBa9NbvRfMw8oGaHI=
-latere.ai/x/ci-gate v0.72.1/go.mod h1:WPzKUtjLULX9rZRm9uMGw/vAPR+Oobg6Z18OJidZt1A=
+latere.ai/x/ci-gate v0.73.0 h1:KywD8d0+9tY6bTC/cZB6XMtcS/qiHvBVtHkFCIJVY/M=
+latere.ai/x/ci-gate v0.73.0/go.mod h1:WPzKUtjLULX9rZRm9uMGw/vAPR+Oobg6Z18OJidZt1A=
